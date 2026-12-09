@@ -10,6 +10,7 @@ import { SearchView } from './views/search_view.js';
 import { ItemsView } from './views/items_view.js';
 import { ShoppingView } from './views/shopping_view.js';
 import { SettingsView } from './views/settings_view.js';
+import { RoomView } from './views/room_view.js';
 
 /** Composition root: builds the shared context once and maps routes to views. */
 class WarehomeApp {
@@ -76,6 +77,8 @@ class WarehomeApp {
       .add('/', this.wrap(() => new StorageView(app_context)))
       .add('/unit/:unit_id', this.wrap(() => new UnitView(app_context)))
       .add('/search', this.wrap(() => new SearchView(app_context)))
+      .add('/room', this.wrap(() => new RoomView(app_context)))
+      .add('/room/:room_id', this.wrap(() => new RoomView(app_context)))
       .add('/parts', this.wrap(() => new ItemsView(app_context, 'part')))
       .add('/tools', this.wrap(() => new ItemsView(app_context, 'tool')))
       .add('/shopping', this.wrap(() => new ShoppingView(app_context)))

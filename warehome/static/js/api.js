@@ -63,6 +63,11 @@ export class ApiClient {
   delete_attachment(attachment_id) { return this.delete(`/attachments/${attachment_id}`); }
   attachment_url(attachment_id) { return `${this.api_base}/attachments/${attachment_id}`; }
 
+  list_rooms() { return this.get('/rooms'); }
+  create_room(room_data) { return this.post('/rooms', room_data); }
+  update_room(room_id, room_data) { return this.put(`/rooms/${room_id}`, room_data); }
+  delete_room(room_id) { return this.delete(`/rooms/${room_id}`); }
+
   search(query_text) { return this.get(`/search?q=${encodeURIComponent(query_text)}`); }
 
   shopping_overview() { return this.get('/shopping'); }

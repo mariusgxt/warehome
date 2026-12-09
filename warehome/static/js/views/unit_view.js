@@ -38,7 +38,18 @@ export class UnitView extends View {
       },
     });
 
+    const unit_room_id = storage_unit.unit_placement?.placement_room_id;
     const header_actions = [
+      el('button', {
+        type: 'button', class: 'btn',
+        onclick: async () => {
+          if (unit_room_id) {
+            this.app_context.router.go(`/room/${unit_room_id}?u=${unit_id}${selected_id ? `&hl=${selected_id}` : ''}`);
+          } else if (await this.editors.edit_placement(storage_unit)) {
+            this.refresh();
+          }
+        },
+      }, this.t(unit_room_id ? 'unit.show_in_room' : 'unit.place_in_room')),
       el('button', { type: 'button', class: `btn${edit_mode ? ' btn--primary' : ''}`, onclick: () => set_query({ edit: edit_mode ? null : '1' }) },
         this.t(edit_mode ? 'unit.edit_done' : 'unit.edit_layout')),
       el('button', {

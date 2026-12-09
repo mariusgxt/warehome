@@ -96,6 +96,63 @@ export class Editors {
     return this._run(() => this.api.create_unit(unit_values));
   }
 
+  // ---- rooms and placement -------------------------------------------------
+
+  async edit_room(room = null) {
+    const room_fields = [
+      { field_name: 'room_name', field_label: this.t('room.name'), field_required: true },
+      { field_name: 'room_width_cm', field_label: this.t('room.width_cm'), field_type: 'number', field_min: 1, field_required: true, field_group: 'size' },
+      { field_name: 'room_depth_cm', field_label: this.t('room.depth_cm'), field_type: 'number', field_min: 1, field_required: true, field_group: 'size' },
+      { field_name: 'room_height_cm', field_label: this.t('room.height_cm'), field_type: 'number', field_min: 1, field_required: true, field_group: 'size' },
+      { field_name: 'room_notes', field_label: this.t('field.notes'), field_type: 'textarea' },
+    ];
+    const dialog_result = await new FormDialog(this.t(room ? 'room.edit' : 'room.new'), room_fields, this._dialog_texts())
+      .open(room || { room_width_cm: 400, room_depth_cm: 350, room_height_cm: 250 }, { allow_delete: Boolean(room) });
+    if (!dialog_result) return null;
+    if (dialog_result.dialog_action === 'delete') {
+      if (!this._confirm_delete(room.room_name)) return null;
+      return this._run(async () => { await this.api.delete_room(room.room_id); return { room_deleted: true }; });
+    }
+    return this._run(() => (room ? this.api.update_room(room.room_id, dialog_result.dialog_values) : this.api.create_room(dialog_result.dialog_values)));
+  }
+
+  async edit_placement(storage_unit, placement_defaults = {}) {
+    const all_rooms = await this.api.list_rooms();
+    if (!all_rooms.length) {
+      this.app_context.toast.show(this.t('room.none_yet'));
+      return null;
+    }
+    const placement_fields = [
+      {
+        field_name: 'placement_room_id', field_label: this.t('placement.room'), field_type: 'select', field_numeric: true,
+        field_options: [{ option_value: '', option_label: this.t('placement.not_placed') },
+          ...all_rooms.map((room) => ({ option_value: room.room_id, option_label: room.room_name }))],
+      },
+      { field_name: 'placement_x_cm', field_label: this.t('placement.x_cm'), field_type: 'number', field_group: 'pos' },
+      { field_name: 'placement_y_cm', field_label: this.t('placement.y_cm'), field_type: 'number', field_group: 'pos' },
+      { field_name: 'placement_z_cm', field_label: this.t('placement.z_cm'), field_type: 'number', field_group: 'pos' },
+      {
+        field_name: 'placement_rotation_deg', field_label: this.t('placement.rotation'), field_type: 'select', field_numeric: true,
+        field_options: [0, 90, 180, 270].map((rotation_deg) => ({ option_value: rotation_deg, option_label: this.t(`placement.rotation_${rotation_deg}`) })),
+      },
+      { field_name: 'placement_width_cm', field_label: this.t('placement.width_cm'), field_type: 'number', field_min: 1, field_required: true, field_group: 'size' },
+      { field_name: 'placement_depth_cm', field_label: this.t('placement.depth_cm'), field_type: 'number', field_min: 1, field_required: true, field_group: 'size' },
+      { field_name: 'placement_height_cm', field_label: this.t('placement.height_cm'), field_type: 'number', field_min: 1, field_required: true, field_group: 'size' },
+    ];
+    const placement_initial = {
+      placement_room_id: all_rooms[0].room_id, placement_x_cm: 0, placement_y_cm: 0, placement_z_cm: 0, placement_rotation_deg: 0,
+      placement_width_cm: 40, placement_depth_cm: 40, placement_height_cm: 80,
+      ...placement_defaults,
+      ...Object.fromEntries(Object.entries(storage_unit.unit_placement || {}).filter(([, placement_value]) => placement_value !== null)),
+    };
+    const dialog_result = await new FormDialog(this.t('placement.title', { name: storage_unit.unit_name }), placement_fields, this._dialog_texts())
+      .with_extra(el('small', { class: 'form__hint' }, this.t('placement.hint')))
+      .open(placement_initial);
+    if (!dialog_result) return null;
+    const { compartments: _unused_compartments, ...unit_fields } = storage_unit;
+    return this._run(() => this.api.update_unit(storage_unit.unit_id, { ...unit_fields, unit_placement: dialog_result.dialog_values }));
+  }
+
   // ---- compartments --------------------------------------------------------
 
   _compartment_options(storage_units) {

@@ -46,10 +46,19 @@ export class SearchView extends View {
     });
 
     const top_hit = search_hits[0];
+    const top_unit = storage_units.find((candidate_unit) => candidate_unit.unit_id === top_hit.unit_id);
+    const top_room_id = top_unit?.unit_placement?.placement_room_id;
+    const room_link = top_room_id
+      ? el('a', {
+        class: 'btn btn--small',
+        href: `#/room/${top_room_id}?u=${top_unit.unit_id}&hl=${search_hits.map((search_hit) => search_hit.compartment_id).filter(Boolean).join(',')}`,
+      }, this.t('search.show_in_room'))
+      : null;
     this.mount([
       this.page_header(this.t('search.title')),
       el('div', { class: 'answer card' },
-        el('p', {}, this.t('search.answer', { title: top_hit.hit_title, path: top_hit.hit_location_path.join(' › ') || '-' }))),
+        el('p', {}, this.t('search.answer', { title: top_hit.hit_title, path: top_hit.hit_location_path.join(' › ') || '-' })),
+        room_link),
       el('div', { class: 'search-layout' },
         el('ol', { class: 'hits card' }, hit_nodes),
         el('div', { class: 'search-layout__sketches' }, sketch_nodes)),

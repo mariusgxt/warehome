@@ -15,6 +15,9 @@ export class View {
   }
 
   mount(view_nodes) {
+    // Views holding resources (WebGL contexts, animation loops) register a cleanup; run it before replacing the page.
+    this.app_context.view_cleanup?.();
+    this.app_context.view_cleanup = null;
     const outlet_node = clear(this.app_context.outlet);
     outlet_node.append(...[view_nodes].flat().filter(Boolean));
   }
