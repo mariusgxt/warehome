@@ -1,7 +1,7 @@
 {
   "_comment": "Each group lists words that should find each other. Mix languages freely. Extra groups can be loaded from the file named in WAREHOME_SYNONYMS.",
   "groups": [
-    ["strom", "stromversorgung", "spannungsversorgung", "power", "batterie", "battery", "akku", "accu", "9v", "9 volt", "aa", "aaa", "mignon", "knopfzelle", "cr2032", "lipo", "18650", "netzteil", "power supply", "psu", "ladegeraet", "charger", "buck", "boost", "spannungsregler", "regulator", "lm7805"],
+    ["strom", "stromversorgung", "spannungsversorgung", "power", "batterie", "battery", "akku", "accu", "9v", "9 volt", "aa", "aaa", "mignon", "knopfzelle", "coin cell", "cr2032", "cr2025", "cr1220", "lr44", "ag13", "6f22", "pp3", "batterieclip", "hohlstecker", "lipo", "18650", "netzteil", "power supply", "psu", "ladegeraet", "charger", "buck", "boost", "spannungsregler", "regulator", "lm7805"],
     ["widerstand", "resistor", "ohm", "kohm", "mohm"],
     ["kondensator", "capacitor", "cap", "elko", "electrolytic", "keramik", "ceramic", "folie", "film", "farad"],
     ["poti", "potentiometer", "drehpoti", "schiebepoti", "drehregler", "schieberegler", "slider", "trimmer", "trimpot", "trimmpoti"],
