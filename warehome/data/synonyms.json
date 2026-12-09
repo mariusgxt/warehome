@@ -25,7 +25,7 @@
     ["board", "arduino", "esp32", "esp8266", "nodemcu", "raspberry", "pi", "pico", "mikrocontroller", "microcontroller", "uno", "nano", "stm32"],
     ["sensor", "fuehler", "temperatur", "temperature", "dht11", "dht22", "ds18b20", "ultraschall", "ultrasonic", "hcsr04", "pir", "bewegungsmelder", "lichtsensor", "ldr", "gyro", "mpu6050"],
     ["eingabe", "input", "encoder", "drehgeber", "joystick", "keypad", "tastatur", "tastenfeld"],
-    ["motor", "motoren", "aktor", "aktoren", "actuator", "servo", "stepper", "schrittmotor", "dc motor", "luefter", "fan", "vibration", "28byj", "28byj48", "sg90", "mikroservo", "propeller", "servohorn"],
+    ["motor", "motoren", "aktor", "aktoren", "actuator", "servo", "stepper", "schrittmotor", "dcmotor", "gleichstrommotor", "luefter", "fan", "vibration", "28byj", "28byj48", "sg90", "mikroservo", "propeller", "servohorn"],
     ["motortreiber", "treiber", "driver", "l298n", "a4988", "uln2003", "relais", "relay", "steuerung", "srd05vdc", "songle", "relaismodul", "ky019"],
     ["display", "lcd", "oled", "bildschirm", "anzeige", "screen", "segment", "7segment", "siebensegment", "matrix", "tft", "eink", "1602", "1602a", "hd44780", "ssd1306", "5461as", "3461as", "5011as", "5161as", "ziffernanzeige"],
     ["modul", "module", "breakout"],
