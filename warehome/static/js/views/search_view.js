@@ -51,7 +51,7 @@ export class SearchView extends View {
     const room_link = top_room_id
       ? el('a', {
         class: 'btn btn--small',
-        href: `#/room/${top_room_id}?u=${top_unit.unit_id}&hl=${search_hits.map((search_hit) => search_hit.compartment_id).filter(Boolean).join(',')}`,
+        href: `#/room/${top_room_id}?u=${top_unit.unit_id}&hl=${[...new Set(search_hits.map((search_hit) => search_hit.compartment_id).filter(Boolean))].join(',')}`,
       }, this.t('search.show_in_room'))
       : null;
     this.mount([
