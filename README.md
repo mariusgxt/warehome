@@ -35,7 +35,7 @@ On first start the storage page offers to load an example shelf (a 4x10 small pa
 | --- | --- | --- |
 | `WAREHOME_DATA_DIR` | `./data` | Database and attachments |
 | `WAREHOME_HOST` | `0.0.0.0` | Use `127.0.0.1` to keep it off the network |
-| `WAREHOME_PORT` | `8000` | |
+| `WAREHOME_PORT` | `8420` | Picked to stay clear of other dev servers on 8000 |
 | `WAREHOME_SYNONYMS` | - | Extra synonym file, same format as `warehome/data/synonyms.json` |
 
 There is no login. Run it only on a network you trust.

@@ -9,7 +9,7 @@ class AppSettings:
 
     settings_data_dir: Path
     settings_host: str = "0.0.0.0"
-    settings_port: int = 8000
+    settings_port: int = 8420
     settings_extra_synonyms: Path | None = None
 
     @property
@@ -26,6 +26,6 @@ class AppSettings:
         return cls(
             settings_data_dir=Path(os.environ.get("WAREHOME_DATA_DIR", "data")).resolve(),
             settings_host=os.environ.get("WAREHOME_HOST", "0.0.0.0"),
-            settings_port=int(os.environ.get("WAREHOME_PORT", "8000")),
+            settings_port=int(os.environ.get("WAREHOME_PORT", "8420")),
             settings_extra_synonyms=Path(env_extra_synonyms) if env_extra_synonyms else None,
         )
