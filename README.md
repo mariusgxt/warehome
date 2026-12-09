@@ -7,6 +7,7 @@ Runs on your PC, opens in any browser and works on your phone over the home netw
 - **Search that knows the shop floor.** `9V`, `Batterie` or `Akku` all lead to the compartment "Strom". Synonyms live in `warehome/data/synonyms.json`. Values work too: `220 Ohm`, `4k7` or `470k` find the resistor drawer whose range contains them.
 - **Sketch with highlight.** Results are drawn on a sketch of the shelf and the matching compartment pulses.
 - **Parts and tools** with quantity, minimum stock, keywords, dimensions in mm, links and file attachments (datasheets, photos, STEP/STL models for CAD).
+- **3D room view.** A wireframe model of your room with every placed unit and its compartments. Search hits light up in 3D, and tapping a drawer opens it.
 - **Shopping list** with manual entries and suggestions for everything below minimum stock.
 - **Backup** as a single JSON file. German and English UI.
 
@@ -62,4 +63,4 @@ warehome/
 
 The API is documented at `/docs` while the server runs.
 
-Storage units already store an optional placement (room, position, size in cm) for a planned 3D room view.
+The room view uses three.js (MIT), vendored under `warehome/static/vendor/three` so it works offline.
