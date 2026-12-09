@@ -29,3 +29,15 @@ def test_nine_volt_block_overall_size():
 def test_model_keys_unique():
     keys = [m.model_key for m in STANDARD_MODELS]
     assert len(keys) == len(set(keys))
+
+
+@pytest.mark.parametrize("model_key, expected_xy", [
+    ("lcd_1602a", (80.0, 36.0)),
+    ("oled_091_128x32", (38.0, 12.0)),
+    ("seven_segment_5461as", (50.4, 19.0)),
+    ("seven_segment_5011as", (12.6, 19.0)),
+])
+def test_display_footprints(model_key, expected_xy):
+    model = next(m for m in STANDARD_MODELS if m.model_key == model_key)
+    (x_min, x_max), (y_min, y_max), _ = bounds(model.to_stl())
+    assert (round(x_max - x_min, 1), round(y_max - y_min, 1)) == expected_xy

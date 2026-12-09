@@ -27,7 +27,7 @@
     ["eingabe", "input", "encoder", "drehgeber", "joystick", "keypad", "tastatur", "tastenfeld"],
     ["motor", "motoren", "aktor", "aktoren", "actuator", "servo", "stepper", "schrittmotor", "dc motor", "luefter", "fan", "vibration"],
     ["motortreiber", "treiber", "driver", "l298n", "a4988", "uln2003", "relais", "relay", "steuerung"],
-    ["display", "lcd", "oled", "bildschirm", "anzeige", "screen", "segment", "7segment", "siebensegment", "matrix", "tft", "eink"],
+    ["display", "lcd", "oled", "bildschirm", "anzeige", "screen", "segment", "7segment", "siebensegment", "matrix", "tft", "eink", "1602", "1602a", "hd44780", "ssd1306", "5461as", "3461as", "5011as", "5161as", "ziffernanzeige"],
     ["modul", "module", "breakout"],
     ["werkzeug", "tool", "tools", "zange", "pliers", "seitenschneider", "cutter", "schraubendreher", "screwdriver", "loetkolben", "soldering iron", "multimeter", "messgeraet", "pinzette", "tweezers", "abisolierzange", "crimpzange"]
   ]
