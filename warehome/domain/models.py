@@ -34,9 +34,14 @@ def _clean_keywords(raw_keywords: list[str]) -> list[str]:
 
 
 class UnitPlacement(BaseModel):
-    """Where a unit stands in a room. Not used by the UI yet, stored for the planned 3D view."""
+    """Where a unit stands in a room.
 
-    placement_room: str = ""
+    x/y are the distances of the unit's footprint from the left and the back wall,
+    measured after rotation, because that is what you get with a tape measure.
+    Rotation turns the front: 0 faces into the room, 90 faces right, 180 the back wall, 270 left.
+    """
+
+    placement_room_id: int | None = None
     placement_x_cm: float = 0
     placement_y_cm: float = 0
     placement_z_cm: float = 0
@@ -44,6 +49,18 @@ class UnitPlacement(BaseModel):
     placement_width_cm: float | None = None
     placement_depth_cm: float | None = None
     placement_height_cm: float | None = None
+
+
+class RoomIn(BaseModel):
+    room_name: str = Field(min_length=1, max_length=200)
+    room_width_cm: float = Field(gt=0)
+    room_depth_cm: float = Field(gt=0)
+    room_height_cm: float = Field(gt=0)
+    room_notes: str = ""
+
+
+class Room(RoomIn):
+    room_id: int
 
 
 class CompartmentIn(BaseModel):

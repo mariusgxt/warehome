@@ -5,7 +5,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from warehome import __version__
-from warehome.api import items, misc, units
+from warehome.api import items, misc, rooms, units
 from warehome.config import AppSettings
 from warehome.container import ServiceContainer
 from warehome.domain.layout import LayoutError
@@ -31,7 +31,7 @@ def create_app(settings: AppSettings | None = None, container: ServiceContainer 
     app = FastAPI(title="Warehome", version=__version__)
     app.state.container = container or ServiceContainer(settings)
 
-    for api_router in (units.router, items.router, misc.router):
+    for api_router in (units.router, items.router, rooms.router, misc.router):
         app.include_router(api_router)
     _register_error_handlers(app)
 

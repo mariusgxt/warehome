@@ -2,8 +2,9 @@ import json
 from pathlib import Path
 
 from warehome.db import Database
-from warehome.domain.models import CompartmentIn, ItemIn, ShoppingEntryIn, StorageUnitIn
+from warehome.domain.models import CompartmentIn, ItemIn, RoomIn, ShoppingEntryIn, StorageUnitIn
 from warehome.repositories.items import ItemRepository
+from warehome.repositories.rooms import RoomRepository
 from warehome.repositories.shopping import ShoppingRepository
 from warehome.repositories.storage_units import CompartmentRepository, StorageUnitRepository
 
@@ -28,12 +29,14 @@ class BackupService:
         compartment_repository: CompartmentRepository,
         item_repository: ItemRepository,
         shopping_repository: ShoppingRepository,
+        room_repository: RoomRepository,
     ):
         self.database = database
         self.unit_repository = unit_repository
         self.compartment_repository = compartment_repository
         self.item_repository = item_repository
         self.shopping_repository = shopping_repository
+        self.room_repository = room_repository
 
     def export_data(self) -> dict:
         all_items = self.item_repository.list()
@@ -47,6 +50,8 @@ class BackupService:
             unit_data = storage_unit.model_dump(mode="json", exclude={"unit_id", "compartments", "parent_compartment_id"})
             unit_data["unit_ref"] = storage_unit.unit_id
             unit_data["parent_compartment_ref"] = storage_unit.parent_compartment_id
+            if unit_data.get("unit_placement"):
+                unit_data["unit_placement"]["placement_room_ref"] = unit_data["unit_placement"].pop("placement_room_id")
             unit_data["compartments"] = [
                 {
                     **compartment.model_dump(mode="json", exclude={"compartment_id", "unit_id", "compartment_item_count"}),
@@ -59,6 +64,10 @@ class BackupService:
         return {
             "format": BACKUP_FORMAT,
             "version": BACKUP_VERSION,
+            "rooms": [
+                {**room.model_dump(mode="json", exclude={"room_id"}), "room_ref": room.room_id}
+                for room in self.room_repository.list_all()
+            ],
             "units": exported_units,
             "loose_items": items_by_compartment.get(None, []),
             "shopping_entries": [
@@ -69,7 +78,7 @@ class BackupService:
 
     def clear_all(self) -> None:
         with self.database.transaction() as db_connection:
-            for table_name in ("shopping_entries", "item_attachments", "items", "storage_units", "compartments"):
+            for table_name in ("shopping_entries", "item_attachments", "items", "storage_units", "compartments", "rooms"):
                 db_connection.execute(f"DELETE FROM {table_name}")
 
     def import_data(self, backup_data: dict, import_replace: bool = False) -> dict:
@@ -79,9 +88,19 @@ class BackupService:
             self.clear_all()
         compartment_ids_by_ref: dict = {}
         units_with_parent: list[tuple[int, StorageUnitIn, object]] = []
-        import_counts = {"units": 0, "compartments": 0, "items": 0, "shopping_entries": 0}
+        import_counts = {"rooms": 0, "units": 0, "compartments": 0, "items": 0, "shopping_entries": 0}
+        room_ids_by_ref: dict = {}
+        for room_data in backup_data.get("rooms", []):
+            room = self.room_repository.create(RoomIn(**{key: value for key, value in room_data.items() if key in RoomIn.model_fields}))
+            room_ids_by_ref[room_data.get("room_ref")] = room.room_id
+            import_counts["rooms"] += 1
         for unit_data in backup_data.get("units", []):
-            unit_in = StorageUnitIn(**{key: value for key, value in unit_data.items() if key in StorageUnitIn.model_fields and key != "parent_compartment_id"})
+            unit_fields = {key: value for key, value in unit_data.items() if key in StorageUnitIn.model_fields and key != "parent_compartment_id"}
+            if unit_fields.get("unit_placement"):
+                placement_data = dict(unit_fields["unit_placement"])
+                placement_data["placement_room_id"] = room_ids_by_ref.get(placement_data.pop("placement_room_ref", None))
+                unit_fields["unit_placement"] = placement_data
+            unit_in = StorageUnitIn(**unit_fields)
             storage_unit = self.unit_repository.create(unit_in)
             import_counts["units"] += 1
             if unit_data.get("parent_compartment_ref") is not None:

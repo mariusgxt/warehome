@@ -77,4 +77,15 @@ MIGRATIONS: list[str] = [
         entry_created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
     """,
+    # 2: rooms for the 3D view; units point at a room through unit_placement.placement_room_id
+    """
+    CREATE TABLE rooms (
+        room_id INTEGER PRIMARY KEY,
+        room_name TEXT NOT NULL,
+        room_width_cm REAL NOT NULL,
+        room_depth_cm REAL NOT NULL,
+        room_height_cm REAL NOT NULL,
+        room_notes TEXT NOT NULL DEFAULT ''
+    );
+    """,
 ]

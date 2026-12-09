@@ -2,6 +2,16 @@
   "format": "warehome-backup",
   "version": 1,
   "title": "Elektronik-Regal (4x10 Kleinteilemagazin)",
+  "rooms": [
+    {
+      "room_ref": 1,
+      "room_name": "Zimmer",
+      "room_width_cm": 400,
+      "room_depth_cm": 350,
+      "room_height_cm": 250,
+      "room_notes": "Platzhaltermaße, bitte anpassen."
+    }
+  ],
   "units": [
     {
       "unit_name": "Elektronik-Regal",
@@ -495,7 +505,17 @@
           "compartment_notes": "Box steht gerade nicht im Regal.",
           "items": []
         }
-      ]
+      ],
+      "unit_placement": {
+        "placement_room_ref": 1,
+        "placement_x_cm": 150,
+        "placement_y_cm": 5,
+        "placement_z_cm": 75,
+        "placement_rotation_deg": 0,
+        "placement_width_cm": 36,
+        "placement_depth_cm": 16,
+        "placement_height_cm": 58
+      }
     }
   ],
   "loose_items": [],

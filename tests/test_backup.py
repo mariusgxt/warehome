@@ -8,7 +8,7 @@ def test_export_import_roundtrip(example_client):
     backup_data = example_client.get("/api/backup").json()
 
     import_counts = example_client.post("/api/backup?replace=true", json=backup_data).json()
-    assert import_counts == {"units": 1, "compartments": 36, "items": 2, "shopping_entries": 0}
+    assert import_counts == {"rooms": 1, "units": 1, "compartments": 36, "items": 2, "shopping_entries": 0}
     items = example_client.get("/api/items").json()
     assert {item["item_name"] for item in items} == {"9V Block", "Lötkolben"}
     block_item = next(item for item in items if item["item_name"] == "9V Block")
