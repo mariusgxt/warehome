@@ -47,3 +47,14 @@ def test_clear_done_entries(client):
     client.put(f"/api/shopping/{entry['entry_id']}", json={**entry, "entry_done": True})
     assert client.delete("/api/shopping/done").status_code == 204
     assert client.get("/api/shopping").json()["shopping_entries"] == []
+
+
+def test_attach_standard_model(client):
+    item = client.post("/api/items", json={"item_name": "CR2032"}).json()
+    model_keys = {model["model_key"] for model in client.get("/api/models").json()}
+    assert "coin_cell_cr2032" in model_keys
+    attachment = client.post(f"/api/items/{item['item_id']}/attachments/model/coin_cell_cr2032").json()
+    stl_bytes = client.get(f"/api/attachments/{attachment['attachment_id']}").content
+    triangle_count = int.from_bytes(stl_bytes[80:84], "little")
+    assert len(stl_bytes) == 84 + 50 * triangle_count
+    assert client.post(f"/api/items/{item['item_id']}/attachments/model/nope").status_code == 404

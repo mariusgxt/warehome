@@ -1,9 +1,12 @@
+import io
+
 from fastapi import APIRouter, Depends, File, UploadFile
 from fastapi.responses import FileResponse
 
 from warehome.api.deps import get_container
 from warehome.container import ServiceContainer
 from warehome.domain.models import Attachment, ItemIn, ItemKind, ItemOut, QuantityAdjust
+from warehome.models3d.parts import STANDARD_MODELS
 
 router = APIRouter(prefix="/api", tags=["items"])
 
@@ -57,3 +60,17 @@ def download_attachment(attachment_id: int, container: ServiceContainer = Depend
 @router.delete("/attachments/{attachment_id}", status_code=204)
 def delete_attachment(attachment_id: int, container: ServiceContainer = Depends(get_container)):
     container.attachment_store.delete(attachment_id)
+
+
+@router.get("/models")
+def list_standard_models():
+    return [{"model_key": part_model.model_key, "model_title": part_model.model_title} for part_model in STANDARD_MODELS]
+
+
+@router.post("/items/{item_id}/attachments/model/{model_key}", response_model=Attachment, status_code=201)
+def attach_standard_model(item_id: int, model_key: str, container: ServiceContainer = Depends(get_container)):
+    # Generated on demand instead of copied from disk, so a model always matches the current parameters.
+    part_model = next((candidate for candidate in STANDARD_MODELS if candidate.model_key == model_key), None)
+    if part_model is None:
+        raise LookupError(f"model {model_key}")
+    return container.attachment_store.save(item_id, f"{model_key}.stl", "model/stl", io.BytesIO(part_model.to_stl()))
