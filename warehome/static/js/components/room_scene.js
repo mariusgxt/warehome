@@ -4,6 +4,35 @@ import { CSS2DRenderer, CSS2DObject } from '/static/vendor/three/CSS2DRenderer.j
 
 const CLICK_TOLERANCE_PX = 6;
 const COMPARTMENT_INSET_CM = 0.4;
+const CEILING_SAMPLE_CM = 5;
+
+/**
+ * Ceiling height above a floor point; y is the distance from the back wall.
+ * Each slope rises linearly from its knee wall until it meets the flat ceiling, the lowest one wins.
+ */
+export function ceiling_height_at(room, floor_x, floor_y) {
+  const wall_distances = {
+    back: floor_y,
+    front: room.room_depth_cm - floor_y,
+    left: floor_x,
+    right: room.room_width_cm - floor_x,
+  };
+  let ceiling_height = room.room_height_cm;
+  for (const room_slope of room.room_slopes || []) {
+    const slope_rise = room.room_height_cm - room_slope.slope_knee_cm;
+    const slope_height = room_slope.slope_knee_cm + (Math.max(0, wall_distances[room_slope.slope_wall]) / room_slope.slope_run_cm) * slope_rise;
+    ceiling_height = Math.min(ceiling_height, slope_height);
+  }
+  return ceiling_height;
+}
+
+export function fixture_footprint(room_fixture) {
+  return placement_footprint({
+    placement_rotation_deg: room_fixture.fixture_rotation_deg,
+    placement_width_cm: room_fixture.fixture_width_cm,
+    placement_depth_cm: room_fixture.fixture_depth_cm,
+  });
+}
 
 function css_color(css_variable, fallback_color) {
   const css_value = getComputedStyle(document.documentElement).getPropertyValue(css_variable).trim();
@@ -32,6 +61,8 @@ export class RoomScene {
     this.scene_host = scene_host;
     this.on_pick = scene_options.on_pick || (() => {});
     this.on_hover = scene_options.on_hover || (() => {});
+    this.fixture_kind_label = scene_options.fixture_kind_label || ((fixture_kind) => fixture_kind);
+    this.scene_fixture_targets = [];
     this.scene_pick_targets = [];
     this.scene_pulse_materials = [];
 
@@ -82,7 +113,10 @@ export class RoomScene {
       -((pointer_event.clientY - canvas_rect.top) / canvas_rect.height) * 2 + 1,
     );
     this.raycaster.setFromCamera(pointer_ndc, this.camera);
-    return this.raycaster.intersectObjects(this.scene_pick_targets, false)[0]?.object.userData || null;
+    // Fixtures only name themselves on hover; they must never hide a shelf standing behind a bed.
+    return this.raycaster.intersectObjects(this.scene_pick_targets, false)[0]?.object.userData
+      || this.raycaster.intersectObjects(this.scene_fixture_targets, false)[0]?.object.userData
+      || null;
   }
 
   _bind_pointer() {
@@ -97,12 +131,12 @@ export class RoomScene {
       // A drag rotates the camera; only a near-stationary press counts as a click.
       if (moved_px > CLICK_TOLERANCE_PX) return;
       const picked_data = this._pick_at(pointer_event);
-      if (picked_data) this.on_pick(picked_data);
+      if (picked_data?.pick_unit_id) this.on_pick(picked_data);
     });
     canvas_node.addEventListener('pointermove', (pointer_event) => {
       if (pointer_event.buttons) return;
       const hovered_data = this._pick_at(pointer_event);
-      canvas_node.style.cursor = hovered_data ? 'pointer' : 'grab';
+      canvas_node.style.cursor = hovered_data?.pick_unit_id ? 'pointer' : 'grab';
       this.on_hover(hovered_data);
     });
   }
@@ -117,6 +151,7 @@ export class RoomScene {
       });
     }
     this.scene_pick_targets = [];
+    this.scene_fixture_targets = [];
     this.scene_pulse_materials = [];
   }
 
@@ -131,26 +166,101 @@ export class RoomScene {
     return new THREE.LineBasicMaterial({ color: line_color });
   }
 
+  _segments(segment_points, line_color) {
+    const segment_geometry = new THREE.BufferGeometry();
+    segment_geometry.setAttribute('position', new THREE.Float32BufferAttribute(segment_points, 3));
+    return new THREE.LineSegments(segment_geometry, this._line_material(line_color));
+  }
+
+  /** Adds a polyline sampled along (x, y) floor coordinates, lifted to the ceiling, as segment pairs. */
+  _push_ceiling_path(segment_points, room, from_x, from_y, to_x, to_y) {
+    const path_length = Math.hypot(to_x - from_x, to_y - from_y);
+    const step_count = Math.max(1, Math.ceil(path_length / CEILING_SAMPLE_CM));
+    let previous_point = null;
+    for (let step_index = 0; step_index <= step_count; step_index += 1) {
+      const path_x = from_x + ((to_x - from_x) * step_index) / step_count;
+      const path_y = from_y + ((to_y - from_y) * step_index) / step_count;
+      const path_point = [path_x, ceiling_height_at(room, path_x, path_y), path_y];
+      if (previous_point) segment_points.push(...previous_point, ...path_point);
+      previous_point = path_point;
+    }
+  }
+
   _room_lines(room, line_color, grid_color) {
     const room_group = new THREE.Group();
-    const room_box = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(room.room_width_cm, room.room_height_cm, room.room_depth_cm)),
-      this._line_material(line_color),
-    );
-    room_box.position.set(room.room_width_cm / 2, room.room_height_cm / 2, room.room_depth_cm / 2);
-    room_group.add(room_box);
+    const room_width = room.room_width_cm;
+    const room_depth = room.room_depth_cm;
+    const room_corners = [[0, 0], [room_width, 0], [room_width, room_depth], [0, room_depth]];
 
+    // Walls: floor outline, corner posts and the top edge of every wall, which follows the slopes.
+    const wall_points = [];
+    room_corners.forEach(([corner_x, corner_y], corner_index) => {
+      const [next_x, next_y] = room_corners[(corner_index + 1) % room_corners.length];
+      wall_points.push(corner_x, 0, corner_y, next_x, 0, next_y);
+      wall_points.push(corner_x, 0, corner_y, corner_x, ceiling_height_at(room, corner_x, corner_y), corner_y);
+      this._push_ceiling_path(wall_points, room, corner_x, corner_y, next_x, next_y);
+    });
+    room_group.add(this._segments(wall_points, line_color));
+
+    // A grid on floor and ceiling; on the ceiling its kinks are what makes a slope readable in a wireframe.
     const grid_points = [];
-    for (let grid_x = 50; grid_x < room.room_width_cm; grid_x += 50) grid_points.push(grid_x, 0, 0, grid_x, 0, room.room_depth_cm);
-    for (let grid_z = 50; grid_z < room.room_depth_cm; grid_z += 50) grid_points.push(0, 0, grid_z, room.room_width_cm, 0, grid_z);
-    const grid_geometry = new THREE.BufferGeometry();
-    grid_geometry.setAttribute('position', new THREE.Float32BufferAttribute(grid_points, 3));
-    room_group.add(new THREE.LineSegments(grid_geometry, this._line_material(grid_color)));
+    for (let grid_x = 50; grid_x < room_width; grid_x += 50) {
+      grid_points.push(grid_x, 0, 0, grid_x, 0, room_depth);
+      this._push_ceiling_path(grid_points, room, grid_x, 0, grid_x, room_depth);
+    }
+    for (let grid_y = 50; grid_y < room_depth; grid_y += 50) {
+      grid_points.push(0, 0, grid_y, room_width, 0, grid_y);
+      this._push_ceiling_path(grid_points, room, 0, grid_y, room_width, grid_y);
+    }
+    room_group.add(this._segments(grid_points, grid_color));
 
     const back_wall_label = this._label(room.room_name, 'room3d__wall');
-    back_wall_label.position.set(room.room_width_cm / 2, room.room_height_cm, 0);
+    back_wall_label.position.set(room_width / 2, ceiling_height_at(room, room_width / 2, 0), 0);
     room_group.add(back_wall_label);
     return room_group;
+  }
+
+  /** Roof windows lie in the slope, so their footprint is lifted onto the ceiling instead of drawn as a box. */
+  _roof_window_lines(room, room_fixture, line_color) {
+    const { footprint_width, footprint_depth } = fixture_footprint(room_fixture);
+    const window_points = [];
+    for (const inset_cm of [0, Math.min(6, footprint_width / 4, footprint_depth / 4)]) {
+      const left_x = room_fixture.fixture_x_cm + inset_cm;
+      const right_x = room_fixture.fixture_x_cm + footprint_width - inset_cm;
+      const back_y = room_fixture.fixture_y_cm + inset_cm;
+      const front_y = room_fixture.fixture_y_cm + footprint_depth - inset_cm;
+      const outline = [[left_x, back_y], [right_x, back_y], [right_x, front_y], [left_x, front_y]];
+      outline.forEach(([from_x, from_y], point_index) => {
+        const [to_x, to_y] = outline[(point_index + 1) % outline.length];
+        this._push_ceiling_path(window_points, room, from_x, from_y, to_x, to_y);
+      });
+    }
+    // Lift a hair off the ceiling so the frame does not flicker against the grid.
+    for (let point_index = 1; point_index < window_points.length; point_index += 3) window_points[point_index] -= 0.5;
+    return this._segments(window_points, line_color);
+  }
+
+  _fixture_object(room, room_fixture, scene_colors) {
+    const fixture_title = room_fixture.fixture_label || this.fixture_kind_label(room_fixture.fixture_kind);
+    if (room_fixture.fixture_kind === 'roof_window') return this._roof_window_lines(room, room_fixture, scene_colors.fixture);
+
+    const fixture_group = new THREE.Group();
+    const { footprint_width, footprint_depth } = fixture_footprint(room_fixture);
+    fixture_group.position.set(
+      room_fixture.fixture_x_cm + footprint_width / 2,
+      (room_fixture.fixture_z_cm || 0) + room_fixture.fixture_height_cm / 2,
+      room_fixture.fixture_y_cm + footprint_depth / 2,
+    );
+    fixture_group.rotation.y = THREE.MathUtils.degToRad(room_fixture.fixture_rotation_deg || 0);
+    const body_mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(room_fixture.fixture_width_cm, room_fixture.fixture_height_cm, room_fixture.fixture_depth_cm),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+    );
+    body_mesh.userData = { pick_label: fixture_title };
+    fixture_group.add(body_mesh);
+    fixture_group.add(new THREE.LineSegments(new THREE.EdgesGeometry(body_mesh.geometry), this._line_material(scene_colors.fixture)));
+    this.scene_fixture_targets.push(body_mesh);
+    return fixture_group;
   }
 
   unit_center(storage_unit) {
@@ -240,10 +350,12 @@ export class RoomScene {
       grid: css_color('--c-line', '#d9dde3'),
       unit: css_color('--c-ink', '#1f2933'),
       compartment: css_color('--c-muted', '#667085'),
+      fixture: css_color('--c-fixture', '#8fa3b8'),
       accent: css_color('--c-accent', '#f5a524'),
     };
     this.scene.background = scene_colors.background;
     this.scene.add(this._room_lines(room, scene_colors.room, scene_colors.grid));
+    for (const room_fixture of room.room_fixtures || []) this.scene.add(this._fixture_object(room, room_fixture, scene_colors));
 
     const highlight_set = new Set(render_options.highlight_ids || []);
     for (const storage_unit of placed_units) this.scene.add(this._unit_group(storage_unit, highlight_set, scene_colors));
@@ -258,7 +370,8 @@ export class RoomScene {
     const room_center = new THREE.Vector3(room.room_width_cm / 2, room.room_height_cm * 0.3, room.room_depth_cm / 2);
     const view_distance = Math.max(room.room_width_cm, room.room_depth_cm) * 1.3;
     this.controls.target.copy(room_center);
-    this.camera.position.set(room.room_width_cm / 2, room.room_height_cm * 1.6, room.room_depth_cm / 2 + view_distance);
+    // From a front corner rather than straight on, so slopes and depth read without rotating first.
+    this.camera.position.set(room.room_width_cm / 2 + view_distance * 0.55, room.room_height_cm * 1.7, room.room_depth_cm / 2 + view_distance * 0.85);
     this.controls.update();
   }
 

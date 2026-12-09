@@ -5,6 +5,7 @@ means the same thing in SQL, Python and the browser without renaming layers.
 """
 
 from enum import Enum
+from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -51,12 +52,52 @@ class UnitPlacement(BaseModel):
     placement_height_cm: float | None = None
 
 
+class RoomSlope(BaseModel):
+    """Sloped ceiling along one wall, as found in attic rooms.
+
+    Described the way you measure it: height of the knee wall, and how far into the room
+    the slope reaches before the ceiling turns flat. The angle follows from both.
+    """
+
+    slope_wall: Literal["back", "front", "left", "right"]
+    slope_knee_cm: float = Field(ge=0)
+    slope_run_cm: float = Field(gt=0)
+
+
+FIXTURE_KINDS = ("door", "window", "roof_window", "radiator", "bed", "sofa", "desk", "table", "chair", "tv", "furniture", "other")
+
+
+class RoomFixture(BaseModel):
+    """Anything in a room that is not a storage unit but helps to recognise it: doors, windows, bed, desk.
+
+    Same measuring rules as UnitPlacement. A roof window is given by its footprint and drawn on the slope above it.
+    """
+
+    fixture_kind: str = "furniture"
+    fixture_label: str = ""
+    fixture_x_cm: float = 0
+    fixture_y_cm: float = 0
+    fixture_z_cm: float = 0
+    fixture_rotation_deg: float = 0
+    fixture_width_cm: float = Field(default=50, gt=0)
+    fixture_depth_cm: float = Field(default=50, gt=0)
+    fixture_height_cm: float = Field(default=50, gt=0)
+
+    @field_validator("fixture_kind")
+    @classmethod
+    def _known_kind(cls, fixture_kind: str) -> str:
+        # Unknown kinds from newer backups degrade to "other" instead of failing the import.
+        return fixture_kind if fixture_kind in FIXTURE_KINDS else "other"
+
+
 class RoomIn(BaseModel):
     room_name: str = Field(min_length=1, max_length=200)
     room_width_cm: float = Field(gt=0)
     room_depth_cm: float = Field(gt=0)
     room_height_cm: float = Field(gt=0)
     room_notes: str = ""
+    room_slopes: list[RoomSlope] = Field(default_factory=list)
+    room_fixtures: list[RoomFixture] = Field(default_factory=list)
 
 
 class Room(RoomIn):

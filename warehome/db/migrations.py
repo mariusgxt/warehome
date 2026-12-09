@@ -88,4 +88,9 @@ MIGRATIONS: list[str] = [
         room_notes TEXT NOT NULL DEFAULT ''
     );
     """,
+    # 3: attic slopes and non-storage furniture, both small lists that are only ever read with their room
+    """
+    ALTER TABLE rooms ADD COLUMN room_slopes TEXT NOT NULL DEFAULT '[]';
+    ALTER TABLE rooms ADD COLUMN room_fixtures TEXT NOT NULL DEFAULT '[]';
+    """,
 ]

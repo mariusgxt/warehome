@@ -1,5 +1,6 @@
 import { el } from '../dom.js';
 import { View } from './view.js';
+import { FIXTURE_KINDS } from '../editors.js';
 
 function is_placed_in(storage_unit, room_id) {
   const unit_placement = storage_unit.unit_placement;
@@ -65,6 +66,21 @@ export class RoomView extends View {
         el('section', { class: 'card' },
           el('h2', {}, this.t('room.placed')),
           placed_units.length ? el('ul', { class: 'rows' }, placed_units.map((storage_unit) => placement_row(storage_unit, null))) : el('p', { class: 'muted' }, this.t('room.nothing_placed'))),
+        el('section', { class: 'card' },
+          el('h2', {}, this.t('fixture.title')),
+          room.room_fixtures.length
+            ? el('ul', { class: 'rows' }, room.room_fixtures.map((room_fixture, fixture_index) => el('li', { class: 'row' },
+              el('span', { class: 'row__main' }, room_fixture.fixture_label || this.t(`fixture_kind.${room_fixture.fixture_kind}`),
+                ' ', el('small', { class: 'muted' }, this.t(`fixture_kind.${room_fixture.fixture_kind}`))),
+              el('button', {
+                type: 'button', class: 'btn btn--small',
+                onclick: async () => { if (await this.editors.edit_fixture(room, fixture_index)) this.refresh(); },
+              }, this.t('action.edit')))))
+            : el('p', { class: 'muted' }, this.t('fixture.empty')),
+          el('button', {
+            type: 'button', class: 'btn',
+            onclick: async () => { if (await this.editors.edit_fixture(room)) this.refresh(); },
+          }, this.t('fixture.new'))),
         unplaced_units.length ? el('section', { class: 'card' },
           el('h2', {}, this.t('room.unplaced')),
           el('ul', { class: 'rows' }, unplaced_units.map((storage_unit) => placement_row(storage_unit, { placement_room_id: room.room_id })))) : null),
@@ -78,6 +94,7 @@ export class RoomView extends View {
           const pick_query = picked_data.pick_compartment_id ? `?c=${picked_data.pick_compartment_id}` : '';
           this.app_context.router.go(`/unit/${picked_data.pick_unit_id}${pick_query}`);
         },
+        fixture_kind_label: (fixture_kind) => (FIXTURE_KINDS.includes(fixture_kind) ? this.t(`fixture_kind.${fixture_kind}`) : fixture_kind),
         on_hover: (hovered_data) => {
           hover_node.hidden = !hovered_data;
           if (hovered_data) hover_node.textContent = hovered_data.pick_label;

@@ -3,6 +3,8 @@ import { FormDialog } from './components/form_dialog.js';
 import { ModelViewer } from './components/model_viewer.js';
 
 const UNIT_KINDS = ['shelf', 'cabinet', 'drawer_unit', 'box', 'other'];
+const SLOPE_WALLS = ['back', 'front', 'left', 'right'];
+export const FIXTURE_KINDS = ['door', 'window', 'roof_window', 'radiator', 'bed', 'sofa', 'desk', 'table', 'chair', 'tv', 'furniture', 'other'];
 
 /**
  * All create/edit flows in one place. Views only call e.g. edit_item(item)
@@ -100,21 +102,90 @@ export class Editors {
   // ---- rooms and placement -------------------------------------------------
 
   async edit_room(room = null) {
+    // Slopes are stored as a list but edited as one row per wall: nobody has two slopes on the same wall.
+    const slope_fields = SLOPE_WALLS.flatMap((slope_wall) => [
+      { field_name: `slope_${slope_wall}_knee`, field_label: this.t('room.slope_knee', { wall: this.t(`wall.${slope_wall}`) }), field_type: 'number', field_min: 0, field_group: `slope_${slope_wall}` },
+      { field_name: `slope_${slope_wall}_run`, field_label: this.t('room.slope_run'), field_type: 'number', field_min: 1, field_group: `slope_${slope_wall}` },
+    ]);
     const room_fields = [
       { field_name: 'room_name', field_label: this.t('room.name'), field_required: true },
       { field_name: 'room_width_cm', field_label: this.t('room.width_cm'), field_type: 'number', field_min: 1, field_required: true, field_group: 'size' },
       { field_name: 'room_depth_cm', field_label: this.t('room.depth_cm'), field_type: 'number', field_min: 1, field_required: true, field_group: 'size' },
       { field_name: 'room_height_cm', field_label: this.t('room.height_cm'), field_type: 'number', field_min: 1, field_required: true, field_group: 'size' },
+      ...slope_fields,
       { field_name: 'room_notes', field_label: this.t('field.notes'), field_type: 'textarea' },
     ];
+    const room_initial = { ...(room || { room_width_cm: 400, room_depth_cm: 350, room_height_cm: 250 }) };
+    for (const room_slope of room?.room_slopes || []) {
+      room_initial[`slope_${room_slope.slope_wall}_knee`] = room_slope.slope_knee_cm;
+      room_initial[`slope_${room_slope.slope_wall}_run`] = room_slope.slope_run_cm;
+    }
     const dialog_result = await new FormDialog(this.t(room ? 'room.edit' : 'room.new'), room_fields, this._dialog_texts())
-      .open(room || { room_width_cm: 400, room_depth_cm: 350, room_height_cm: 250 }, { allow_delete: Boolean(room) });
+      .with_extra(el('small', { class: 'form__hint' }, this.t('room.slope_hint')))
+      .open(room_initial, { allow_delete: Boolean(room) });
     if (!dialog_result) return null;
     if (dialog_result.dialog_action === 'delete') {
       if (!this._confirm_delete(room.room_name)) return null;
       return this._run(async () => { await this.api.delete_room(room.room_id); return { room_deleted: true }; });
     }
-    return this._run(() => (room ? this.api.update_room(room.room_id, dialog_result.dialog_values) : this.api.create_room(dialog_result.dialog_values)));
+    const { dialog_values } = dialog_result;
+    const room_values = {
+      room_name: dialog_values.room_name,
+      room_width_cm: dialog_values.room_width_cm,
+      room_depth_cm: dialog_values.room_depth_cm,
+      room_height_cm: dialog_values.room_height_cm,
+      room_notes: dialog_values.room_notes,
+      room_fixtures: room?.room_fixtures || [],
+      room_slopes: SLOPE_WALLS
+        .filter((slope_wall) => dialog_values[`slope_${slope_wall}_knee`] !== null && dialog_values[`slope_${slope_wall}_run`])
+        .map((slope_wall) => ({
+          slope_wall,
+          slope_knee_cm: dialog_values[`slope_${slope_wall}_knee`],
+          slope_run_cm: dialog_values[`slope_${slope_wall}_run`],
+        })),
+    };
+    return this._run(() => (room ? this.api.update_room(room.room_id, room_values) : this.api.create_room(room_values)));
+  }
+
+  /** Fixtures live inside the room record, so editing one saves the whole room. */
+  async edit_fixture(room, fixture_index = null) {
+    const room_fixture = fixture_index === null ? null : room.room_fixtures[fixture_index];
+    const fixture_fields = [
+      {
+        field_name: 'fixture_kind', field_label: this.t('fixture.kind'), field_type: 'select',
+        field_options: FIXTURE_KINDS.map((fixture_kind) => ({ option_value: fixture_kind, option_label: this.t(`fixture_kind.${fixture_kind}`) })),
+      },
+      { field_name: 'fixture_label', field_label: this.t('fixture.label') },
+      { field_name: 'fixture_x_cm', field_label: this.t('placement.x_cm'), field_type: 'number', field_group: 'pos' },
+      { field_name: 'fixture_y_cm', field_label: this.t('placement.y_cm'), field_type: 'number', field_group: 'pos' },
+      { field_name: 'fixture_z_cm', field_label: this.t('placement.z_cm'), field_type: 'number', field_group: 'pos' },
+      {
+        field_name: 'fixture_rotation_deg', field_label: this.t('placement.rotation'), field_type: 'select', field_numeric: true,
+        field_options: [0, 90, 180, 270].map((rotation_deg) => ({ option_value: rotation_deg, option_label: this.t(`placement.rotation_${rotation_deg}`) })),
+      },
+      { field_name: 'fixture_width_cm', field_label: this.t('placement.width_cm'), field_type: 'number', field_min: 1, field_required: true, field_group: 'size' },
+      { field_name: 'fixture_depth_cm', field_label: this.t('placement.depth_cm'), field_type: 'number', field_min: 1, field_required: true, field_group: 'size' },
+      { field_name: 'fixture_height_cm', field_label: this.t('placement.height_cm'), field_type: 'number', field_min: 1, field_required: true, field_group: 'size' },
+    ];
+    const fixture_initial = room_fixture || {
+      fixture_kind: 'furniture', fixture_x_cm: 0, fixture_y_cm: 0, fixture_z_cm: 0, fixture_rotation_deg: 0,
+      fixture_width_cm: 80, fixture_depth_cm: 40, fixture_height_cm: 80,
+    };
+    const dialog_result = await new FormDialog(this.t(room_fixture ? 'fixture.edit' : 'fixture.new'), fixture_fields, this._dialog_texts())
+      .with_extra(el('small', { class: 'form__hint' }, this.t('fixture.hint')))
+      .open(fixture_initial, { allow_delete: Boolean(room_fixture) });
+    if (!dialog_result) return null;
+    const room_fixtures = [...room.room_fixtures];
+    if (dialog_result.dialog_action === 'delete') {
+      if (!this._confirm_delete(room_fixture.fixture_label || this.t(`fixture_kind.${room_fixture.fixture_kind}`))) return null;
+      room_fixtures.splice(fixture_index, 1);
+    } else if (room_fixture) {
+      room_fixtures[fixture_index] = dialog_result.dialog_values;
+    } else {
+      room_fixtures.push(dialog_result.dialog_values);
+    }
+    const { room_id: _unused_room_id, ...room_values } = room;
+    return this._run(() => this.api.update_room(room.room_id, { ...room_values, room_fixtures }));
   }
 
   async edit_placement(storage_unit, placement_defaults = {}) {

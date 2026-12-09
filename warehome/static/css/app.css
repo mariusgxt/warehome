@@ -4,6 +4,7 @@
   --c-ink: #1f2933;
   --c-muted: #667085;
   --c-line: #d9dde3;
+  --c-fixture: #7c9cbf;
   --c-accent: #f5a524;
   --c-accent-ink: #3d2800;
   --c-primary: #2563eb;
@@ -27,6 +28,7 @@
     --c-ink: #e6e8eb;
     --c-muted: #9aa3ad;
     --c-line: #343a41;
+    --c-fixture: #5b7a99;
     --c-warn-bg: #3a2c12;
     --c-drawer: #0f1113;
   }
