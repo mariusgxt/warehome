@@ -11,6 +11,8 @@
   --c-warn-bg: #fff4e0;
   --c-drawer: #2b3138;
   --c-drawer-ink: #f1f3f5;
+  /* fixed dark chrome; --c-ink flips to light in dark mode */
+  --c-chrome: #1f2933;
   --radius: 8px;
   --gap: 1rem;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -43,7 +45,7 @@ h2 { font-size: 1.1rem; margin: 0 0 .6rem; }
 .topbar {
   position: sticky; top: 0; z-index: 5;
   display: grid; grid-template-columns: auto 1fr auto; gap: .5rem 1rem; align-items: center;
-  padding: .6rem 1rem; background: var(--c-ink); color: #fff;
+  padding: .6rem 1rem; background: var(--c-chrome); color: #fff;
 }
 .brand { color: var(--c-accent); font-weight: 700; text-decoration: none; font-size: 1.15rem; }
 .search input {
@@ -184,5 +186,5 @@ h2 { font-size: 1.1rem; margin: 0 0 .6rem; }
 
 /* ---- toasts ---- */
 .toasts { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); display: grid; gap: .5rem; z-index: 20; width: min(480px, 92vw); }
-.toast { background: var(--c-ink); color: #fff; padding: .7rem 1rem; border-radius: 6px; white-space: pre-wrap; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+.toast { background: var(--c-chrome); color: #fff; padding: .7rem 1rem; border-radius: 6px; white-space: pre-wrap; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
 .toast--error { background: var(--c-danger); }
