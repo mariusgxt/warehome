@@ -41,3 +41,10 @@ def test_display_footprints(model_key, expected_xy):
     model = next(m for m in STANDARD_MODELS if m.model_key == model_key)
     (x_min, x_max), (y_min, y_max), _ = bounds(model.to_stl())
     assert (round(x_max - x_min, 1), round(y_max - y_min, 1)) == expected_xy
+
+
+def test_sg90_flange_span_and_height():
+    model = next(m for m in STANDARD_MODELS if m.model_key == "servo_sg90")
+    (x_min, x_max), _, (z_min, z_max) = bounds(model.to_stl())
+    assert round(x_max - x_min, 1) == 32.5
+    assert round(z_max - z_min, 1) == 29.9

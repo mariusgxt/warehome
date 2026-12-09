@@ -165,6 +165,104 @@ class OledModule091(PartModel):
         return Mesh().add(board_mesh, glass_mesh, pad_mesh)
 
 
+@dataclass
+class Stepper28BYJ48(PartModel):
+    """28BYJ-48: 28 mm can, 19 mm tall, tabs 35 mm apart, 5 mm shaft 8 mm off centre."""
+
+    model_key: str = "stepper_28byj48"
+    model_title: str = "Stepper motor 28BYJ-48 5V"
+
+    def build(self) -> Mesh:
+        can_mesh = Primitives.prism(14.0, 19.0, 64)
+        tab_mesh = Primitives.rounded_box(42.0, 7.0, 0.8, 3.4).translate(offset_z=18.2)
+        boss_mesh = Primitives.prism(4.5, 1.5, 32).translate(0, 8.0, 19.0)
+        shaft_mesh = Primitives.prism(2.5, 10.0, 24).translate(0, 8.0, 20.5)
+        wire_cover = Primitives.box(17.0, 6.0, 16.5).translate(0, -16.5, 0)
+        return Mesh().add(can_mesh, tab_mesh, boss_mesh, shaft_mesh, wire_cover)
+
+
+@dataclass
+class Uln2003Board(PartModel):
+    """The ULN2003 driver board that ships with the 28BYJ-48: 35 x 32 mm, DIP-16, 5-pin motor socket, four LEDs."""
+
+    model_key: str = "driver_uln2003_board"
+    model_title: str = "ULN2003 stepper driver board"
+
+    def build(self) -> Mesh:
+        board_mesh = Primitives.box(35.0, 32.0, 1.6)
+        chip_mesh = Primitives.box(19.5, 6.5, 4.5).translate(-2.0, -2.0, 1.6)
+        socket_mesh = Primitives.box(14.0, 6.0, 7.0).translate(-4.0, 8.0, 1.6)
+        led_mesh = Mesh()
+        for led_index in range(4):
+            led_mesh.add(Primitives.prism(1.5, 5.0, 16).translate(-13.0 + led_index * 4.0, 13.5, 1.6))
+        header_mesh = Primitives.box(2.5, 10.2, 8.5).translate(14.5, -2.0, 1.6)
+        return Mesh().add(board_mesh, chip_mesh, socket_mesh, led_mesh, header_mesh)
+
+
+@dataclass
+class DcMotor130(PartModel):
+    """Toy motor size 130: 20 mm round with 15 mm flats, 25 mm can, 2 mm shaft. Shown standing on its end cap."""
+
+    model_key: str = "dc_motor_130"
+    model_title: str = "DC motor type 130"
+
+    def build(self) -> Mesh:
+        can_mesh = Primitives.rounded_box(20.0, 15.0, 25.0, 6.0)
+        bushing_mesh = Primitives.prism(3.0, 1.5, 24).translate(offset_z=25.0)
+        shaft_mesh = Primitives.prism(1.0, 8.0, 12).translate(offset_z=26.5)
+        terminal_mesh = Mesh().add(
+            Primitives.box(2.0, 0.5, 3.0).translate(-6.0, 0, -3.0),
+            Primitives.box(2.0, 0.5, 3.0).translate(6.0, 0, -3.0),
+        )
+        return Mesh().add(can_mesh, bushing_mesh, shaft_mesh, terminal_mesh)
+
+
+@dataclass
+class MicroServoSG90(PartModel):
+    """SG90 9 g servo: 22.5 x 11.8 x 22.7 mm case, 32.5 mm flange at 15.9 mm, output spline off centre."""
+
+    model_key: str = "servo_sg90"
+    model_title: str = "Micro servo SG90 9g"
+
+    def build(self) -> Mesh:
+        case_mesh = Primitives.box(22.5, 11.8, 22.7)
+        flange_mesh = Primitives.box(32.5, 11.8, 2.5).translate(offset_z=15.9)
+        gear_tower = Primitives.prism(5.9, 4.0, 32).translate(22.5 / 2 - 5.9, 0, 22.7)
+        spline_mesh = Primitives.prism(2.4, 3.2, 20).translate(22.5 / 2 - 5.9, 0, 26.7)
+        return Mesh().add(case_mesh, flange_mesh, gear_tower, spline_mesh)
+
+
+@dataclass
+class RelaySrd05(PartModel):
+    """Songle SRD-05VDC-SL-C cube relay, 19.0 x 15.5 x 15.3 mm, five pins underneath."""
+
+    model_key: str = "relay_srd_05vdc"
+    model_title: str = "Relay Songle SRD-05VDC-SL-C"
+    pin_length_mm: float = 3.5
+
+    def build(self) -> Mesh:
+        body_mesh = Primitives.box(19.0, 15.5, 15.3).translate(offset_z=self.pin_length_mm)
+        pin_mesh = Mesh()
+        for pin_x, pin_y in ((-7.5, 0), (4.5, -6.0), (4.5, 6.0), (6.5, -6.0), (6.5, 6.0)):
+            pin_mesh.add(Primitives.box(0.8, 0.5, self.pin_length_mm).translate(pin_x, pin_y, 0))
+        return Mesh().add(body_mesh, pin_mesh)
+
+
+@dataclass
+class RelayModule1Ch(PartModel):
+    """One-channel 5V relay module (KY-019 style): 34 x 26 mm board, screw terminal and 3-pin header at opposite ends."""
+
+    model_key: str = "relay_module_1ch"
+    model_title: str = "Relay module 1 channel 5V"
+
+    def build(self) -> Mesh:
+        board_mesh = Primitives.box(34.0, 26.0, 1.6)
+        relay_mesh = Primitives.box(19.0, 15.5, 15.3).translate(0.5, 2.0, 1.6)
+        terminal_mesh = Primitives.box(7.5, 15.0, 10.0).translate(-13.0, 2.0, 1.6)
+        header_mesh = Primitives.box(8.0, 7.6, 2.5).translate(15.0, 2.0, 1.6)
+        return Mesh().add(board_mesh, relay_mesh, terminal_mesh, header_mesh)
+
+
 STANDARD_MODELS: tuple[PartModel, ...] = (
     CoinCell("coin_cell_cr2032", "CR2032 coin cell", 20.0, 3.2),
     CoinCell("coin_cell_cr2025", "CR2025 coin cell", 20.0, 2.5),
@@ -179,4 +277,10 @@ STANDARD_MODELS: tuple[PartModel, ...] = (
     SevenSegmentDisplay("seven_segment_3461as", "7-segment 4-digit 0.36 inch (3461AS)", 30.0, 14.0, 7.2, 4, 6),
     SevenSegmentDisplay("seven_segment_5011as", "7-segment 1-digit 0.56 inch (5011AS)", 12.6, 19.0, 8.0, 1, 5),
     SevenSegmentDisplay("seven_segment_5161as", "7-segment 1-digit 0.56 inch (5161AS)", 12.6, 19.0, 8.0, 1, 5),
+    Stepper28BYJ48(),
+    Uln2003Board(),
+    DcMotor130(),
+    MicroServoSG90(),
+    RelaySrd05(),
+    RelayModule1Ch(),
 )
