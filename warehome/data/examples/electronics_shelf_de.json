@@ -1,0 +1,503 @@
+{
+  "format": "warehome-backup",
+  "version": 1,
+  "title": "Elektronik-Regal (4x10 Kleinteilemagazin)",
+  "units": [
+    {
+      "unit_name": "Elektronik-Regal",
+      "unit_kind": "drawer_unit",
+      "unit_preset": "small_parts_4x10",
+      "unit_columns": 4,
+      "unit_rows": 10,
+      "unit_description": "Kleinteilemagazin am Schreibtisch",
+      "compartments": [
+        {
+          "compartment_label": "Schiebepotis und Potis",
+          "compartment_row": 1,
+          "compartment_column": 1,
+          "compartment_row_span": 1,
+          "compartment_column_span": 2,
+          "compartment_keywords": [
+            "Potentiometer",
+            "Schieberegler",
+            "Drehpoti"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Aktoren: Steuerung und Spezialmodule",
+          "compartment_row": 1,
+          "compartment_column": 3,
+          "compartment_row_span": 1,
+          "compartment_column_span": 2,
+          "compartment_keywords": [
+            "Motortreiber",
+            "Relais",
+            "Spezialmodul"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Boards",
+          "compartment_row": 2,
+          "compartment_column": 1,
+          "compartment_row_span": 1,
+          "compartment_column_span": 2,
+          "compartment_keywords": [
+            "Arduino",
+            "ESP32",
+            "Mikrocontroller"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Sensoren und Eingabe",
+          "compartment_row": 2,
+          "compartment_column": 3,
+          "compartment_row_span": 1,
+          "compartment_column_span": 2,
+          "compartment_keywords": [
+            "Sensor",
+            "Modul"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Dupont M-M",
+          "compartment_row": 3,
+          "compartment_column": 1,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Jumperkabel",
+            "Male-Male",
+            "Steckkabel"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Dupont M-W",
+          "compartment_row": 3,
+          "compartment_column": 2,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Jumperkabel",
+            "Male-Female",
+            "Steckkabel"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Dupont W-W",
+          "compartment_row": 3,
+          "compartment_column": 3,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Jumperkabel",
+            "Female-Female",
+            "Steckkabel"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "M-W Pin Connector",
+          "compartment_row": 3,
+          "compartment_column": 4,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Pin",
+            "Stecker",
+            "Crimp"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Lötzinn",
+          "compartment_row": 4,
+          "compartment_column": 1,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Solder",
+            "Lot"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Lötdraht",
+          "compartment_row": 4,
+          "compartment_column": 2,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Solder",
+            "Lot"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Isolierband",
+          "compartment_row": 4,
+          "compartment_column": 3,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Tape"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Schrumpfschlauch",
+          "compartment_row": 4,
+          "compartment_column": 4,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Heatshrink"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Lochrasterplatinen",
+          "compartment_row": 5,
+          "compartment_column": 1,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Platine",
+            "Perfboard"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Schraubklemmen",
+          "compartment_row": 5,
+          "compartment_column": 2,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Terminal",
+            "Klemme"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Stiftleisten",
+          "compartment_row": 5,
+          "compartment_column": 3,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Pinheader",
+            "Header"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Stiftleisten Buchse",
+          "compartment_row": 5,
+          "compartment_column": 4,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Buchsenleiste",
+            "Female Header"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Jumper",
+          "compartment_row": 6,
+          "compartment_column": 1,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Steckbrücke"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Taster",
+          "compartment_row": 6,
+          "compartment_column": 2,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Button",
+            "Knopf"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Kipp- und DIP-Schalter",
+          "compartment_row": 6,
+          "compartment_column": 3,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Schalter",
+            "Switch"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Strom",
+          "compartment_row": 6,
+          "compartment_column": 4,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Batterie",
+            "Akku",
+            "9V",
+            "Netzteil",
+            "Stromversorgung"
+          ],
+          "compartment_notes": "Box steht gerade nicht im Regal.",
+          "items": []
+        },
+        {
+          "compartment_label": "10Ω bis 470Ω",
+          "compartment_row": 7,
+          "compartment_column": 1,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Widerstand",
+            "Resistor"
+          ],
+          "compartment_notes": "",
+          "items": [],
+          "compartment_value_min": 10,
+          "compartment_value_max": 470,
+          "compartment_value_unit": "ohm"
+        },
+        {
+          "compartment_label": "1kΩ bis 10kΩ",
+          "compartment_row": 7,
+          "compartment_column": 2,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Widerstand",
+            "Resistor"
+          ],
+          "compartment_notes": "",
+          "items": [],
+          "compartment_value_min": 1000,
+          "compartment_value_max": 10000,
+          "compartment_value_unit": "ohm"
+        },
+        {
+          "compartment_label": "100kΩ bis 1MΩ",
+          "compartment_row": 7,
+          "compartment_column": 3,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Widerstand",
+            "Resistor"
+          ],
+          "compartment_notes": "",
+          "items": [],
+          "compartment_value_min": 100000,
+          "compartment_value_max": 1000000,
+          "compartment_value_unit": "ohm"
+        },
+        {
+          "compartment_label": "Trimmer",
+          "compartment_row": 7,
+          "compartment_column": 4,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Trimmpoti",
+            "Poti"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Keramik-Kondensatoren",
+          "compartment_row": 8,
+          "compartment_column": 1,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Kondensator",
+            "Capacitor"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Folien-Kondensatoren",
+          "compartment_row": 8,
+          "compartment_column": 2,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Kondensator",
+            "Capacitor"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Elkos",
+          "compartment_row": 8,
+          "compartment_column": 3,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Kondensator",
+            "Elektrolytkondensator"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Dioden",
+          "compartment_row": 8,
+          "compartment_column": 4,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Diode"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Transistoren",
+          "compartment_row": 9,
+          "compartment_column": 1,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Transistor",
+            "MOSFET"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "LEDs",
+          "compartment_row": 9,
+          "compartment_column": 2,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Leuchtdiode"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "ICs",
+          "compartment_row": 9,
+          "compartment_column": 3,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Chip"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Timer und OpAmps",
+          "compartment_row": 9,
+          "compartment_column": 4,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "555",
+            "Operationsverstärker"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Kabelbinder",
+          "compartment_row": 10,
+          "compartment_column": 1,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Cable tie"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Eingabe",
+          "compartment_row": 10,
+          "compartment_column": 2,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Encoder",
+            "Joystick",
+            "Keypad"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Motoren und Aktoren",
+          "compartment_row": 10,
+          "compartment_column": 3,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Motor",
+            "Servo",
+            "Schrittmotor"
+          ],
+          "compartment_notes": "",
+          "items": []
+        },
+        {
+          "compartment_label": "Displays und Module",
+          "compartment_row": 10,
+          "compartment_column": 4,
+          "compartment_row_span": 1,
+          "compartment_column_span": 1,
+          "compartment_keywords": [
+            "Display",
+            "LCD",
+            "OLED",
+            "Modul"
+          ],
+          "compartment_notes": "Box steht gerade nicht im Regal.",
+          "items": []
+        }
+      ]
+    }
+  ],
+  "loose_items": [],
+  "shopping_entries": []
+}
