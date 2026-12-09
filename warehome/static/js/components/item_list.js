@@ -1,4 +1,5 @@
 import { el } from '../dom.js';
+import { ModelViewer } from './model_viewer.js';
 
 /** Renders items as cards with quick +/- buttons, shared by compartment panel, parts and tools pages. */
 export class ItemList {
@@ -50,7 +51,18 @@ export class ItemList {
           item.item_attachments.length ? el('span', {}, `📎 ${item.item_attachments.length}`) : null,
           item.item_low_stock ? el('span', { class: 'badge badge--warn' }, this.t('item.low')) : null),
         item.item_keywords.length ? el('div', { class: 'tags' }, item.item_keywords.map((keyword_text) => el('span', { class: 'tag' }, keyword_text))) : null),
-      this._quantity_controls(item));
+      el('div', { class: 'item__actions' },
+        this._model_button(item),
+        this._quantity_controls(item)));
+  }
+
+  _model_button(item) {
+    const model_attachment = item.item_attachments.find((attachment) => ModelViewer.is_model(attachment));
+    if (!model_attachment) return null;
+    return el('button', {
+      type: 'button', class: 'btn btn--small', title: this.t('model.show'),
+      onclick: () => new ModelViewer(this.app_context).open(this.app_context.api.attachment_url(model_attachment.attachment_id), item.item_name),
+    }, '3D');
   }
 
   render(items, empty_text) {

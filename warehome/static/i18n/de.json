@@ -138,5 +138,9 @@
   "placement.width_cm": "Breite (cm)",
   "placement.depth_cm": "Tiefe (cm)",
   "placement.height_cm": "Höhe (cm)",
-  "placement.hint": "Die Rückwand ist die Wand, vor der du stehst, wenn du in den Raum schaust. Abstände gelten jeweils bis zur nächsten Kante des Möbels. \"Höhe über Boden\" ist z.B. 75 für ein Regal auf dem Schreibtisch."
+  "placement.hint": "Die Rückwand ist die Wand, vor der du stehst, wenn du in den Raum schaust. Abstände gelten jeweils bis zur nächsten Kante des Möbels. \"Höhe über Boden\" ist z.B. 75 für ein Regal auf dem Schreibtisch.",
+  "model.download": "STL herunterladen",
+  "model.close": "Schließen",
+  "model.show": "3D-Modell ansehen",
+  "item.attach_standard_model": "Standardmodell anhängen …"
 }

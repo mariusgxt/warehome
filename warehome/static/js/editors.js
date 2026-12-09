@@ -1,5 +1,6 @@
 import { el, clear } from './dom.js';
 import { FormDialog } from './components/form_dialog.js';
+import { ModelViewer } from './components/model_viewer.js';
 
 const UNIT_KINDS = ['shelf', 'cabinet', 'drawer_unit', 'box', 'other'];
 
@@ -206,6 +207,10 @@ export class Editors {
         attachment_list.append(el('li', {},
           el('a', { href: this.api.attachment_url(attachment.attachment_id), download: attachment.attachment_filename }, attachment.attachment_filename),
           el('small', {}, ` ${(attachment.attachment_size_bytes / 1024).toFixed(0)} KB `),
+          ModelViewer.is_model(attachment) ? el('button', {
+            type: 'button', class: 'btn btn--small',
+            onclick: () => new ModelViewer(this.app_context).open(this.api.attachment_url(attachment.attachment_id), attachment.attachment_filename),
+          }, '3D') : null,
           el('button', {
             type: 'button', class: 'btn btn--small btn--ghost', 'aria-label': this.t('action.delete'),
             onclick: async () => {
@@ -228,6 +233,20 @@ export class Editors {
             render_block();
           },
         })));
+      const model_select = el('select', {
+        class: 'model-select',
+        onchange: async (change_event) => {
+          const model_key = change_event.target.value;
+          if (!model_key) return;
+          const new_attachment = await this._run(() => this.api.attach_model(item.item_id, model_key));
+          if (new_attachment) item.item_attachments.push(new_attachment);
+          render_block();
+        },
+      }, el('option', { value: '' }, this.t('item.attach_standard_model')));
+      this.api.list_models().then((standard_models) => {
+        for (const standard_model of standard_models) model_select.append(el('option', { value: standard_model.model_key }, standard_model.model_title));
+      });
+      block_root.append(model_select);
       block_root.append(el('small', { class: 'form__hint' }, this.t('item.attach_hint')));
     };
     render_block();

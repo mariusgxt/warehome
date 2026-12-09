@@ -60,6 +60,8 @@ export class ApiClient {
     upload_form.append('upload_file', upload_file);
     return this.request('POST', `/items/${item_id}/attachments`, upload_form);
   }
+  list_models() { return this.get('/models'); }
+  attach_model(item_id, model_key) { return this.post(`/items/${item_id}/attachments/model/${encodeURIComponent(model_key)}`); }
   delete_attachment(attachment_id) { return this.delete(`/attachments/${attachment_id}`); }
   attachment_url(attachment_id) { return `${this.api_base}/attachments/${attachment_id}`; }
 

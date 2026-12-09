@@ -138,5 +138,9 @@
   "placement.width_cm": "Width (cm)",
   "placement.depth_cm": "Depth (cm)",
   "placement.height_cm": "Height (cm)",
-  "placement.hint": "The back wall is the one you face when looking into the room. Distances go to the nearest edge of the unit. Height above floor is e.g. 75 for a shelf on a desk."
+  "placement.hint": "The back wall is the one you face when looking into the room. Distances go to the nearest edge of the unit. Height above floor is e.g. 75 for a shelf on a desk.",
+  "model.download": "Download STL",
+  "model.close": "Close",
+  "model.show": "View 3D model",
+  "item.attach_standard_model": "Attach standard model …"
 }
